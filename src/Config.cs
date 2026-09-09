@@ -78,7 +78,7 @@ public sealed class Config
     {
         public double Radius { get; set; } = 6;
         public double Border { get; set; } = 2;
-        public Color ColorMin { get; set; } = Color.FromArgb(37, 132, 81);
+        public Color ColorMin { get; set; } = Color.FromArgb(217, 119, 87); // #D97757
         public Color ColorMax { get; set; } = Color.FromArgb(193, 42, 42);
         public Color BorderColorMin { get; set; } = Color.FromArgb(61, 91, 99);
         public Color BorderColorMax { get; set; } = Color.FromArgb(155, 104, 104);

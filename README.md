@@ -90,6 +90,7 @@ Windows-specific additions and changed defaults:
 | Option                  | Default                 | Notes                                                                 |
 |-------------------------|-------------------------|-----------------------------------------------------------------------|
 | `Background`            | `#000000`               | pscircle uses `#2a2a2a`                                               |
+| `Dot.ColorMin`          | `#d97757`               | dot fill at idle; blends to `Dot.ColorMax` (red) as CPU rises         |
 | `CollapseDuplicates`    | `true`                  | merges same-named leaf siblings into `N * name` (90 svchosts → one)   |
 | `HideProcesses`         | `[]`                    | names whose subtrees are dropped, e.g. `["conhost"]`                  |
 | `Tree.AnchorProcName`   | `services`              | the svchost hub sits at angle 0, like `kthreadd` upstream             |
