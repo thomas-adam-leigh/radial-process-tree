@@ -42,7 +42,7 @@ public sealed class Config
     public double CpuMax { get; set; } = 15;
 
     // --- background -------------------------------------------------------
-    public Color Background { get; set; } = Color.FromArgb(0, 0, 0);
+    public Color Background { get; set; } = Color.FromArgb(0, 0, 0); // #000000
     public string? BackgroundImage { get; set; }
     /// <summary>"fill" (cover the canvas) or "tile".</summary>
     public string BackgroundImageMode { get; set; } = "fill";
@@ -57,7 +57,7 @@ public sealed class Config
     {
         public string FontFace { get; set; } = "Segoe UI";
         public double FontSize { get; set; } = 20;
-        public Color FontColor { get; set; } = Color.FromArgb(180, 238, 238, 238);
+        public Color FontColor { get; set; } = Color.FromArgb(200, 199, 196); // #C8C7C4
         /// <summary>Radius added per depth level; the last value repeats for deeper levels.</summary>
         public List<double> RadiusIncrement { get; set; } = new() { 200, 160, 130, 110, 100 };
         public int HideLevels { get; set; } = 0;
@@ -78,7 +78,7 @@ public sealed class Config
     {
         public double Radius { get; set; } = 6;
         public double Border { get; set; } = 2;
-        public Color ColorMin { get; set; } = Color.FromArgb(217, 119, 87); // #D97757
+        public Color ColorMin { get; set; } = Color.FromArgb(240, 239, 236); // #F0EFEC
         public Color ColorMax { get; set; } = Color.FromArgb(193, 42, 42);
         public Color BorderColorMin { get; set; } = Color.FromArgb(61, 91, 99);
         public Color BorderColorMax { get; set; } = Color.FromArgb(155, 104, 104);
@@ -88,7 +88,7 @@ public sealed class Config
     {
         public double Width { get; set; } = 2.5;
         public double Convexity { get; set; } = 0.4;
-        public Color ColorMin { get; set; } = Color.FromArgb(61, 91, 99);
+        public Color ColorMin { get; set; } = Color.FromArgb(217, 119, 87); // #D97757 (pscircle: #3d5b63)
         public Color ColorMax { get; set; } = Color.FromArgb(155, 104, 104);
     }
 
@@ -124,7 +124,7 @@ public sealed class Config
         public int Rows { get; set; } = 5;
         public double RowHeight { get; set; } = 30;
         public double FontSize { get; set; } = 20;
-        public Color FontColor { get; set; } = Color.FromArgb(180, 238, 238, 238);
+        public Color FontColor { get; set; } = Color.FromArgb(200, 199, 196); // #C8C7C4
         public Color PidFontColor { get; set; } = Color.FromArgb(130, 130, 130);
         public string FontFace { get; set; } = "Segoe UI";
         public double ColumnPadding { get; set; } = 15;
