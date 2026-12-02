@@ -1,0 +1,12 @@
+{
+  // Claudex dark: the built-in defaults written out -- black, clay (#d97757)
+  // dots, warm grey links. Pairs with the "Claudex Dark" / "Claude" WezTerm theme.
+  "Background": "#000000",
+  "Tree":     { "FontFace": "Segoe UI", "FontSize": 20, "FontColor": "#e5e4e1" },
+  "Dot":      { "ColorMin": "#d97757", "ColorMax": "#c12a2a",
+                "BorderColorMin": "#3d5b63", "BorderColorMax": "#9b6868" },
+  "Link":     { "ColorMin": "#817f79", "ColorMax": "#9b6868" },
+  "Toplists": { "FontFace": "Segoe UI", "FontSize": 20,
+                "FontColor": "#e5e4e1", "PidFontColor": "#828282",
+                "Bar": { "Background": "#444444", "Color": "#dddddd" } }
+}

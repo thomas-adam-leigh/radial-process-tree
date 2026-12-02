@@ -1,0 +1,12 @@
+{
+  // Elenjical light: elenjical.com's "daylight" theme -- navy text, #0b6fa8
+  // brand blue, JetBrains Mono. Pairs with the "Elenjical Light" WezTerm theme.
+  "Background": "#f5f8fc",
+  "Tree":     { "FontFace": "JetBrains Mono", "FontSize": 17, "FontColor": "#223356" },
+  "Dot":      { "ColorMin": "#0b6fa8", "ColorMax": "#c02616",
+                "BorderColorMin": "#dde6f2", "BorderColorMax": "#c02616" },
+  "Link":     { "ColorMin": "#a9bccf", "ColorMax": "#c0645a" },
+  "Toplists": { "FontFace": "JetBrains Mono", "FontSize": 17,
+                "FontColor": "#0f1339", "PidFontColor": "#6284a4",
+                "Bar": { "Background": "#dde6f2", "Color": "#0b6fa8" } }
+}
