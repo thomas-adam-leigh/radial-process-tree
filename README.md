@@ -71,6 +71,7 @@ PsCircle.exe                     render once and set the wallpaper on every moni
 PsCircle.exe --daemon            refresh every LoopDelay seconds (default 10)
 PsCircle.exe --output out.png    write a PNG instead (add --width/--height)
 PsCircle.exe --write-config      dump defaults to %LOCALAPPDATA%\PsCircle\pscircle.json
+PsCircle.exe --theme <name>      copy themes\<name>.json over pscircle.json (see Themes)
 PsCircle.exe --install-startup   / --uninstall-startup
 PsCircle.exe --help
 ```
@@ -79,8 +80,9 @@ Log: `%LOCALAPPDATA%\PsCircle\pscircle.log`. Rendered images: `%LOCALAPPDATA%\Ps
 
 ## Configuration
 
-Run `--write-config`, then edit `%LOCALAPPDATA%\PsCircle\pscircle.json`. The daemon picks it up
-on its next start. Every pscircle option is there under the same name (camel-cased): colours,
+Run `--write-config`, then edit `%LOCALAPPDATA%\PsCircle\pscircle.json`. The running daemon
+watches the file and redraws as soon as it is saved (a file that fails to parse is logged and
+the last good config kept). Every key is optional: anything left out keeps its default. Every pscircle option is there under the same name (camel-cased): colours,
 fonts, dot and link sizes, ring radii, sector angle, rotation, anchor process, top-list layout.
 Sizes use pscircle's 3200x1800 reference units and are scaled by `Scale` (auto = monitor height /
 1800), so one config works across monitors of different sizes.
@@ -99,6 +101,24 @@ Windows-specific additions and changed defaults:
 | `Tree.RadiusIncrement`  | `[200,160,130,110,100]` | rings get tighter with depth; Windows trees are deeper                |
 | `Toplists.Anchor`       | `top-right`             | list centres are relative to a corner (`center` = pscircle behaviour) |
 | `BackgroundImage`       | none                    | PNG/JPG, `BackgroundImageMode` = `fill` or `tile`                     |
+
+## Themes
+
+`themes/` holds ready-made colour configs, installed by `install.ps1` to
+`%LOCALAPPDATA%\PsCircle\themes`:
+
+| Theme               | Look                                                              |
+|---------------------|-------------------------------------------------------------------|
+| `claudex-dark`      | the defaults: black, clay `#d97757` dots, warm grey links          |
+| `claudex-light`     | warm ivory, deepened clay dots                                    |
+| `elenjical-dark`    | elenjical.com's navy "terminal" theme, `#53bbf7` blue             |
+| `elenjical-light`   | elenjical.com's "daylight" theme, navy text, `#0b6fa8` blue       |
+| `elenjical-claudex` | Claudex near-black with the Elenjical blue                        |
+
+`PsCircle.exe --theme elenjical-light` switches (it overwrites `pscircle.json`, so keep your own
+tweaks in a theme file). Because the daemon watches the config, anything that copies a theme into
+place switches the wallpaper within a second or two: for example a terminal's light/dark toggle.
+The theme names match the author's WezTerm and herdr palette names for exactly that purpose.
 
 ## How it works
 

@@ -49,7 +49,10 @@ public static class Program
           --interval <sec>     CPU sampling interval (default 1)
           --delay <sec>        seconds between refreshes in daemon mode (default 10)
           --config <file>      JSON config (default: %LOCALAPPDATA%\PsCircle\pscircle.json if present)
+                               the daemon watches it and redraws as soon as it changes
           --write-config       write the default config to %LOCALAPPDATA%\PsCircle\pscircle.json
+          --theme <name>       copy %LOCALAPPDATA%\PsCircle\themes\<name>.json over pscircle.json
+                               (a running daemon redraws with it immediately)
           --install-startup    create a Startup-folder shortcut that runs "PsCircle.exe --daemon" at logon
           --uninstall-startup  remove that shortcut
           --help               this text
@@ -75,7 +78,7 @@ public static class Program
     private static int Run(string[] args)
     {
         bool daemon = false, writeConfig = false, installStartup = false, uninstallStartup = false;
-        string? output = null, configPath = null;
+        string? output = null, configPath = null, theme = null;
         int width = 0, height = 0;
         double? scale = null, interval = null, delay = null;
 
@@ -98,6 +101,7 @@ public static class Program
                 case "--delay": case "--loop-delay": delay = double.Parse(Next(), System.Globalization.CultureInfo.InvariantCulture); break;
                 case "--config": configPath = Next(); break;
                 case "--write-config": writeConfig = true; break;
+                case "--theme": theme = Next(); break;
                 case "--install-startup": installStartup = true; break;
                 case "--uninstall-startup": uninstallStartup = true; break;
                 default:
@@ -121,20 +125,45 @@ public static class Program
         if (installStartup) return InstallStartup(true);
         if (uninstallStartup) return InstallStartup(false);
 
-        Config cfg;
-        configPath ??= File.Exists(Config.DefaultConfigPath) ? Config.DefaultConfigPath : null;
-        if (configPath != null)
+        if (theme != null)
         {
-            cfg = Config.Load(configPath);
-            Log.Info("config: " + configPath);
+            string src = Path.Combine(Config.DefaultDataDir, "themes", theme + ".json");
+            if (!File.Exists(src))
+            {
+                Console.Error.WriteLine("no such theme: " + src);
+                return 2;
+            }
+            var dst = configPath ?? Config.DefaultConfigPath;
+            File.Copy(src, dst, true);
+            Console.WriteLine($"theme {theme} -> {dst}");
+            return 0;
         }
-        else
+
+        // The daemon watches this path even when the file does not exist yet, so a
+        // config (or theme) dropped in later is picked up without a restart.
+        string watchedPath = Path.GetFullPath(configPath ?? Config.DefaultConfigPath);
+        bool explicitConfig = configPath != null;
+
+        // CLI overrides are re-applied on every (re)load so they keep winning.
+        Config LoadConfig()
         {
-            cfg = new Config();
+            Config c;
+            if (explicitConfig || File.Exists(watchedPath))
+            {
+                c = Config.Load(watchedPath);
+                Log.Info("config: " + watchedPath);
+            }
+            else
+            {
+                c = new Config();
+            }
+            if (scale is > 0) c.Scale = scale.Value;
+            if (interval != null) c.Interval = interval.Value;
+            if (delay != null) c.LoopDelay = delay.Value;
+            return c;
         }
-        if (scale is > 0) cfg.Scale = scale.Value;
-        if (interval != null) cfg.Interval = interval.Value;
-        if (delay != null) cfg.LoopDelay = delay.Value;
+
+        Config cfg = LoadConfig();
 
         if (output != null)
         {
@@ -162,9 +191,34 @@ public static class Program
 
         Log.Info($"daemon started (pid {Environment.ProcessId}), delay {cfg.LoopDelay}s, interval {cfg.Interval}s");
         Wallpaper.SetFillPosition();
+
+        // Live config: a change to the config file wakes the loop early, so a theme
+        // switch (e.g. from a terminal's light/dark toggle) shows within a second or
+        // two instead of waiting out LoopDelay. The stamp check below is what decides
+        // whether to reload, so a missed or duplicate watcher event is harmless.
+        using var wake = new AutoResetEvent(false);
+        using var watcher = WatchConfig(watchedPath, wake);
+        var loadedStamp = ConfigStamp(watchedPath);
+
         int tick = 0;
         while (true)
         {
+            var stamp = ConfigStamp(watchedPath);
+            if (stamp != loadedStamp)
+            {
+                try
+                {
+                    cfg = LoadConfig();
+                    Log.Info("config changed; reloaded");
+                }
+                catch (Exception ex)
+                {
+                    // Keep drawing with the last good config; the next save retries.
+                    Log.Error("config reload failed, keeping previous: " + ex.Message);
+                }
+                loadedStamp = stamp;
+            }
+
             var sw = Stopwatch.StartNew();
             try
             {
@@ -176,8 +230,45 @@ public static class Program
             }
             tick++;
             double remaining = cfg.LoopDelay - sw.Elapsed.TotalSeconds;
-            if (remaining > 0)
-                Thread.Sleep(TimeSpan.FromSeconds(remaining));
+            if (remaining > 0 && wake.WaitOne(TimeSpan.FromSeconds(remaining)))
+            {
+                // Writers often save in several steps; let them finish first.
+                Thread.Sleep(250);
+                wake.Reset();
+            }
+        }
+    }
+
+    /// <summary>Existence, size and mtime of the config file: changes iff it was rewritten.</summary>
+    private static (bool, long, DateTime) ConfigStamp(string path)
+    {
+        var fi = new FileInfo(path);
+        return fi.Exists ? (true, fi.Length, fi.LastWriteTimeUtc) : (false, 0, default);
+    }
+
+    private static FileSystemWatcher? WatchConfig(string path, AutoResetEvent wake)
+    {
+        try
+        {
+            var dir = Path.GetDirectoryName(path)!;
+            Directory.CreateDirectory(dir);
+            var w = new FileSystemWatcher(dir, Path.GetFileName(path))
+            {
+                NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size | NotifyFilters.CreationTime,
+            };
+            FileSystemEventHandler signal = (_, _) => wake.Set();
+            w.Changed += signal;
+            w.Created += signal;
+            w.Deleted += signal;
+            w.Renamed += (_, _) => wake.Set();
+            w.EnableRaisingEvents = true;
+            return w;
+        }
+        catch (Exception ex)
+        {
+            // Without the watcher, changes still apply on the next LoopDelay tick.
+            Log.Warn("cannot watch config for changes: " + ex.Message);
+            return null;
         }
     }
 

@@ -1,0 +1,12 @@
+{
+  // Elenjical Claudex: Claudex near-black with the Elenjical blue. Pairs with
+  // the "Elenjical Claudex" WezTerm theme. JetBrains Mono, the site font.
+  "Background": "#151515",
+  "Tree":     { "FontFace": "JetBrains Mono", "FontSize": 17, "FontColor": "#c3c2b7" },
+  "Dot":      { "ColorMin": "#53bbf7", "ColorMax": "#ec7e7e",
+                "BorderColorMin": "#2c2c2a", "BorderColorMax": "#ec7e7e" },
+  "Link":     { "ColorMin": "#5f5e5a", "ColorMax": "#b06a6a" },
+  "Toplists": { "FontFace": "JetBrains Mono", "FontSize": 17,
+                "FontColor": "#f0efec", "PidFontColor": "#6d6b67",
+                "Bar": { "Background": "#2c2c2a", "Color": "#53bbf7" } }
+}
