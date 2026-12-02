@@ -48,6 +48,12 @@ New-Item -ItemType Directory -Force -Path $installDir | Out-Null
 Copy-Item (Join-Path $root "bin\publish\*") $installDir -Recurse -Force
 Write-Host "installed to $installDir"
 
+# Colour themes for `PsCircle.exe --theme <name>` (or copy one over pscircle.json).
+$themesDir = Join-Path $env:LOCALAPPDATA "PsCircle\themes"
+New-Item -ItemType Directory -Force -Path $themesDir | Out-Null
+Copy-Item (Join-Path $root "themes\*.json") $themesDir -Force
+Write-Host "themes installed to $themesDir"
+
 & $exe --install-startup
 
 if (-not $NoStart) {

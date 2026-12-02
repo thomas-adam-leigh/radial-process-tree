@@ -1,0 +1,12 @@
+{
+  // Elenjical dark: elenjical.com's "terminal" theme -- deep navy, #53bbf7 blue,
+  // JetBrains Mono. Pairs with the "Elenjical Dark" WezTerm theme.
+  "Background": "#0f1339",
+  "Tree":     { "FontFace": "JetBrains Mono", "FontSize": 17, "FontColor": "#c3d3e6" },
+  "Dot":      { "ColorMin": "#53bbf7", "ColorMax": "#f87171",
+                "BorderColorMin": "#223356", "BorderColorMax": "#f87171" },
+  "Link":     { "ColorMin": "#40607f", "ColorMax": "#b06a6a" },
+  "Toplists": { "FontFace": "JetBrains Mono", "FontSize": 17,
+                "FontColor": "#ffffff", "PidFontColor": "#6284a4",
+                "Bar": { "Background": "#223356", "Color": "#53bbf7" } }
+}

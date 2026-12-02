@@ -1,0 +1,12 @@
+{
+  // Claudex light: claude.ai light mode -- warm ivory, deepened clay dots.
+  // Pairs with the "Claudex Light" / "Claude Light" WezTerm theme.
+  "Background": "#faf9f5",
+  "Tree":     { "FontFace": "Segoe UI", "FontSize": 20, "FontColor": "#3d3d3a" },
+  "Dot":      { "ColorMin": "#c96442", "ColorMax": "#c4383e",
+                "BorderColorMin": "#e3e0d3", "BorderColorMax": "#c4383e" },
+  "Link":     { "ColorMin": "#c9c6b8", "ColorMax": "#c0645a" },
+  "Toplists": { "FontFace": "Segoe UI", "FontSize": 20,
+                "FontColor": "#29261b", "PidFontColor": "#87867f",
+                "Bar": { "Background": "#e8e6dc", "Color": "#c96442" } }
+}
